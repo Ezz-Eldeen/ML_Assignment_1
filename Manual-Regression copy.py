@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+import sklearn
 
 
 
@@ -8,24 +9,27 @@ cali_houses = 'Z:/Downloads/College/Term 7/Machine Learning Practicing/Assignmen
 
 df = pd.read_csv(cali_houses)
 
-input_columns = [
-df["Median_Income"].values.reshape(-1,1), 
-df["Median_Age"].values.reshape(-1,1),
-df["Tot_Rooms"].values.reshape(-1,1), 
-df["Tot_Bedrooms"].values.reshape(-1,1), 
-df["Population"].values.reshape(-1,1), 
-df["Households"].values.reshape(-1,1), 
-df["Latitude"].values.reshape(-1,1), 
-df["Longitude"].values.reshape(-1,1), 
-df["Distance_to_coast"].values.reshape(-1,1), 
-df["Distance_to_LA"].values.reshape(-1,1), 
-df["Distance_to_SanDiego"].values.reshape(-1,1), 
-df["Distance_to_SanJose"].values.reshape(-1,1), 
-df["Distance_to_SanFrancisco"].values.reshape(-1,1)]
+# df.head()
+        
+        
+        
+feautures= [
+    "Median_Income", "Median_Age", "Tot_Rooms", "Tot_Bedrooms", 
+    "Population", "Households", "Latitude", "Longitude", 
+    "Distance_to_coast", "Distance_to_LA", "Distance_to_SanDiego", 
+    "Distance_to_SanJose", "Distance_to_SanFrancisco"
+]
+X = df[feautures].to_numpy()
+Y =df["Median_House_Value"].values.reshape(-1,1) # The reshape fn reshapes the Y values to a column, it usually takes the (rows, columns)
+                                                    # So I'm just telling it to make it "1" column with "-1" rows i.e.(no rows)
 
-Y =df["Median_House_Value"].values.reshape(-1,1) 
- 
-df.head()
+# I couldn't find an easy way to split the data without sci-kit learn. 
+
+# First into 70-30
+X_train, X_temp, Y_train, Y_temp = sklearn.train_test_split(X, Y, test_size=0.3, random_state=42)
+# Then we'll split the 30% to 15% and 15%
+X_val, X_test, Y_val, Y_test = sklearn.train_test_split(X_temp, Y_temp, test_size=0.5, random_state=42)
+
 
 class Linear_Regression():
 
@@ -33,7 +37,7 @@ class Linear_Regression():
     def __init__(self, learning_rate, no_of_itr):
         self.learning_rate = learning_rate
         self.no_of_itr = no_of_itr
-
+        
     def fit(self, X, Y):
 
         # No. of training examples and no. of features.
